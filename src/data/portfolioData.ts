@@ -56,6 +56,7 @@ export interface EducationItem {
   status: string;
   location: string;
   score?: string;
+  exams?: { label: string; value: string }[];
   highlights: string[];
 }
 
@@ -438,8 +439,7 @@ export const CERTIFICATIONS: Certification[] = [
     category: "Academics",
     date: "Jul – Sep 2026",
     score: "87% (Elite Certification)",
-    featured: true,
-    badgeImage: "/assets/ibm-data-fundamentals.png"
+    featured: true
   },
   {
     id: "cisco-internship-2026",
@@ -659,8 +659,13 @@ export const EDUCATION_DATA: EducationItem[] = [
     status: "Completed",
     location: "Navi Mumbai, Maharashtra, India",
     score: "83.83%",
+    exams: [
+      { label: "MHT-CET", value: "92.77 Percentile" },
+      { label: "JEE Main", value: "Appeared (Science)" }
+    ],
     highlights: [
-      "Strong quantitative foundation in Advanced Mathematics, Calculus, and Physical Sciences.",
+      "Strong quantitative foundation in Physics, Chemistry, and Advanced Mathematics (Science Stream).",
+      "Scored 92.77 Percentile in MHT-CET and appeared for JEE Main engineering entrance examination.",
       "Sparked keen analytical interest in algorithmic logic and computational programming."
     ]
   },

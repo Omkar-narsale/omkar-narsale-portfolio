@@ -85,9 +85,23 @@ export const Education: React.FC = () => {
                   </div>
 
                   {edu.score && (
-                    <div className="mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                    <div className="mb-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
                       <Award className="w-4 h-4" />
                       <span>Score: {edu.score}</span>
+                    </div>
+                  )}
+
+                  {edu.exams && edu.exams.length > 0 && (
+                    <div className="mb-4 flex flex-wrap gap-2">
+                      {edu.exams.map((exam) => (
+                        <span
+                          key={exam.label}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#9FCAFC]/15 border border-[#9FCAFC]/30 text-[11px] font-mono font-semibold text-[#111110] dark:text-[#9FCAFC]"
+                        >
+                          <span>{exam.label}:</span>
+                          <span className="font-bold">{exam.value}</span>
+                        </span>
+                      ))}
                     </div>
                   )}
 

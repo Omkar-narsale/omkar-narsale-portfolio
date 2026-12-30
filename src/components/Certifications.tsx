@@ -13,7 +13,7 @@ const CERT_TABS = [
   'Data & Programming'
 ];
 
-export const Certifications: React.FC = () => {
+export const Certifications: React.FC<{ hideHeader?: boolean }> = ({ hideHeader = false }) => {
   const [activeTab, setActiveTab] = useState<string>('All');
 
   const filteredCerts = CERTIFICATIONS.filter((c) => {
@@ -22,10 +22,16 @@ export const Certifications: React.FC = () => {
   });
 
   return (
-    <section id="certifications" className="py-24 relative overflow-hidden bg-[#F2F4F6] dark:bg-[#111110] border-t border-[#E2E5E9] dark:border-[#2C2C2A]">
+    <section
+      id={hideHeader ? undefined : 'certifications'}
+      className={`${
+        hideHeader ? 'pt-0 pb-24 border-t-0' : 'py-24 border-t border-[#E2E5E9] dark:border-[#2C2C2A]'
+      } relative overflow-hidden bg-[#F2F4F6] dark:bg-[#111110]`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
+        {!hideHeader && (
         <motion.div
           initial="hidden"
           whileInView="visible"
@@ -38,13 +44,14 @@ export const Certifications: React.FC = () => {
             <span>Verified Credentials</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111110] dark:text-[#F2F4F6]">
-            Professional Certifications &amp; Diplomas
+            Professional Certifications
           </h2>
           <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-[#A8A9A8]">
-            18+ recognized credentials earned through IIT Kanpur, IIT Bombay, Cisco Networking Academy, AWS Academy, Palo Alto Networks, and IBM SkillsBuild.
+            {CERTIFICATIONS.length} recognized credentials earned through IIT Kanpur, IIT Bombay, Cisco Networking Academy, AWS Academy, Palo Alto Networks, Red Hat, and IBM SkillsBuild.
           </p>
           <div className="w-16 h-1 bg-[#9FCAFC] mx-auto mt-4 rounded-full" />
         </motion.div>
+        )}
 
         {/* Filter Buttons */}
         <div className="flex items-center justify-center gap-2 flex-wrap mb-12">

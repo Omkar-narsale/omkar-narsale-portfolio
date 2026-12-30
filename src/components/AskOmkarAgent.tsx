@@ -139,12 +139,24 @@ export const AskOmkarAgent: React.FC = () => {
       };
     }
 
-    // 5. College / Education / Degree
-    if (q.includes('education') || q.includes('college') || q.includes('study') || q.includes('degree') || q.includes('sakec') || q.includes('cgpa')) {
+    // 5. College / Education / Degree / CET / JEE
+    if (
+      q.includes('education') ||
+      q.includes('college') ||
+      q.includes('study') ||
+      q.includes('degree') ||
+      q.includes('sakec') ||
+      q.includes('cgpa') ||
+      q.includes('cet') ||
+      q.includes('jee') ||
+      q.includes('science') ||
+      q.includes('10th') ||
+      q.includes('12th')
+    ) {
       return {
-        text: `Omkar is a **Third-Year Information Technology Student** at **Shah and Anchor Kutchhi Engineering College (SAKEC), Mumbai** (2024 — Present) with an outstanding **9.55 CGPA**, specializing in Data Analytics, Database Management Systems, AI/ML, and Computer Networks.`,
+        text: `Omkar is a **Third-Year Information Technology Student** at **Shah and Anchor Kutchhi Engineering College (SAKEC), Mumbai** (2024 — Present) with an outstanding **9.55 CGPA**. Previously, he scored **91.44%** in 10th SSC, completed **12th HSC Science (PCM)** with **83.83%**, scored **92.77 Percentile in MHT-CET**, and appeared for **JEE Main**.`,
         links: [
-          { label: 'View Academic Journey', url: '/experience' },
+          { label: 'View Journey Roadmap', url: '/experience' },
           { label: 'View Printable Resume', url: '/resume', external: true },
         ],
       };
@@ -153,7 +165,7 @@ export const AskOmkarAgent: React.FC = () => {
     // 6. Resume
     if (q.includes('resume') || q.includes('cv')) {
       return {
-        text: `You can view and print Omkar's verified ATS-friendly executive resume anytime online! It covers all 10+ projects, 18+ certifications, and engineering credentials.`,
+        text: `You can view and print Omkar's verified ATS-friendly executive resume anytime online! It covers all 10+ projects, verified certifications, and engineering credentials.`,
         links: [
           { label: 'Open Printable Resume', url: '/resume', external: true },
         ],
