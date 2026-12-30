@@ -50,7 +50,7 @@ export const Projects: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [viewMode, setViewMode] = useState<ViewMode>('stage');
+  const [viewMode, setViewMode] = useState<ViewMode>('deck');
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [modalProject, setModalProject] = useState<Project | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
@@ -85,7 +85,7 @@ export const Projects: React.FC = () => {
         setSelectedCategory('All');
         setSearchQuery('');
         setActiveIndex(idx);
-        setViewMode((prev) => (prev === 'grid' ? 'stage' : prev));
+        setViewMode((prev) => (prev === 'grid' ? 'deck' : prev));
         // Clean query param silently after focusing
         const next = new URLSearchParams(searchParams);
         next.delete('id');
@@ -179,7 +179,7 @@ export const Projects: React.FC = () => {
               Featured Projects
             </h1>
             <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-[#A8A9A8] max-w-xl">
-              Explore all {PROJECTS.length} builds in one screen — flip through the <strong className="text-[#111110] dark:text-[#F2F4F6]">Split-Screen Stage</strong>, spin the <strong className="text-[#111110] dark:text-[#F2F4F6]">3D Card Deck</strong>, or switch to Grid.
+              Explore all {PROJECTS.length} builds in one screen — flip through the <strong className="text-[#111110] dark:text-[#F2F4F6]">3D Card Deck</strong>, inspect the <strong className="text-[#111110] dark:text-[#F2F4F6]">Split-Screen Stage</strong>, or switch to Grid.
             </p>
           </div>
 
@@ -188,8 +188,8 @@ export const Projects: React.FC = () => {
             <div className="inline-flex items-center p-1 rounded-full bg-white dark:bg-[#191918] border border-[#E2E5E9] dark:border-[#2C2C2A] shadow-xs">
               {(
                 [
-                  { id: 'stage', label: 'Stage', icon: MonitorPlay },
                   { id: 'deck', label: '3D Deck', icon: Layers },
+                  { id: 'stage', label: 'Stage', icon: MonitorPlay },
                   { id: 'grid', label: 'Grid', icon: LayoutGrid },
                 ] as const
               ).map((tab) => {

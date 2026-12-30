@@ -1,209 +1,472 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Compass, Lightbulb, Zap, Rocket, BookOpen, Layers, Terminal, CheckCircle2 } from 'lucide-react';
-import { PERSONAL_INFO } from '../data/portfolioData';
-import { fadeInUp, customEase } from '../utils/animations';
-import { MaskedReveal } from './ScrollReveal';
+import React, { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Compass,
+  Lightbulb,
+  Zap,
+  Rocket,
+  BookOpen,
+  Layers,
+  Terminal,
+  MapPin,
+  ArrowUpRight,
+  Sparkles,
+  CornerDownLeft,
+  Award,
+  Code2,
+} from 'lucide-react';
+import { PERSONAL_INFO, CERTIFICATIONS, PROJECTS, LEETCODE_DATA } from '../data/portfolioData';
+import { customEase } from '../utils/animations';
+import { HolographicTilt } from './HolographicTilt';
+import sound from '../utils/sound';
+
+interface TermEntry {
+  id: number;
+  cmd: string;
+  lines: { label?: string; text: string; tone?: 'accent' | 'ok' | 'muted' }[];
+}
+
+const QUICK_CMDS = ['whoami', 'education', 'stats', 'stack', 'philosophy', 'clear'] as const;
+
+const COMMAND_OUTPUTS: Record<string, TermEntry['lines']> = {
+  whoami: [
+    { label: 'name', text: 'Omkar Narsale', tone: 'accent' },
+    { label: 'role', text: 'Third-Year B.E. IT Student · Full-Stack & Data/AI Builder' },
+    { label: 'location', text: 'Mumbai, Maharashtra, India' },
+    { label: 'focus', text: 'Data Engineering · AI/ML · Computer Vision · MERN Stack', tone: 'ok' },
+  ],
+  education: [
+    { label: 'B.E. IT', text: 'SAKEC Mumbai (2024 – Present) · 9.55 CGPA', tone: 'ok' },
+    { label: 'MHT-CET', text: '92.77 Percentile (PCM Track) · Appeared for JEE Main', tone: 'accent' },
+    { label: '12th HSC', text: 'Science Stream (PCM) · 83.83% (2024)' },
+    { label: '10th SSC', text: 'Maharashtra State Board · 91.44% Distinction (2022)' },
+  ],
+  stats: [
+    { label: 'leetcode', text: `${LEETCODE_DATA.totalSolved} solved (${LEETCODE_DATA.pythonDSAProblems} Python DSA · ${LEETCODE_DATA.sqlSolved} SQL)`, tone: 'ok' },
+    { label: 'projects', text: `${PROJECTS.length} shipped engineering & analytics builds`, tone: 'accent' },
+    { label: 'certs', text: `${CERTIFICATIONS.length} verified credentials (IITs, AWS, Cisco, Palo Alto, Red Hat, IBM)` },
+    { label: 'internships', text: '3 AICTE virtual internships (Cisco AI, AWS Cloud, Palo Alto Cyber)' },
+  ],
+  stack: [
+    { label: 'languages', text: 'Python · SQL · TypeScript · JavaScript · C / C++', tone: 'accent' },
+    { label: 'data & ai', text: 'Pandas · NumPy · Power BI · MediaPipe · scikit-learn · LLMs' },
+    { label: 'web & db', text: 'React 19 · FastAPI · Node.js · PostgreSQL · MySQL · MongoDB' },
+    { label: 'cloud', text: 'AWS (EC2, S3, IAM, VPC) · Supabase · Vercel · Git', tone: 'ok' },
+  ],
+  philosophy: [
+    { text: '"Great software isn\'t just writing code — it\'s understanding data integrity, anticipating edge cases, and delivering an intuitive experience."', tone: 'accent' },
+    { label: 'approach', text: 'Ship real systems · Keep interfaces clean · Measure impact', tone: 'ok' },
+  ],
+  help: [
+    { text: 'Available commands: whoami, education, stats, stack, philosophy, clear', tone: 'muted' },
+  ],
+};
+
+const PILLAR_ICONS = [Lightbulb, Terminal, Zap, Rocket, BookOpen, Layers];
 
 export const About: React.FC = () => {
+  const [activePillar, setActivePillar] = useState<number>(0);
+  const [termInput, setTermInput] = useState('');
+  const [history, setHistory] = useState<TermEntry[]>([
+    { id: 1, cmd: 'whoami', lines: COMMAND_OUTPUTS.whoami },
+    { id: 2, cmd: 'education', lines: COMMAND_OUTPUTS.education },
+  ]);
+  const termEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    termEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [history]);
+
+  const runCommand = (raw: string) => {
+    const cmd = raw.trim().toLowerCase();
+    if (!cmd) return;
+    sound.playClick();
+
+    if (cmd === 'clear') {
+      setHistory([]);
+      setTermInput('');
+      return;
+    }
+
+    const lines = COMMAND_OUTPUTS[cmd] || [
+      { text: `command not found: "${cmd}" — try: whoami, education, stats, stack, philosophy, clear`, tone: 'muted' as const },
+    ];
+
+    sound.playTerminalBeep();
+    setHistory((prev) => [...prev.slice(-4), { id: Date.now(), cmd, lines }]);
+    setTermInput('');
+  };
+
   return (
-    <section id="about" className="py-24 relative overflow-hidden bg-white dark:bg-[#111110] border-t border-[#E2E5E9] dark:border-[#2C2C2A]">
+    <section
+      id="about"
+      className="py-16 sm:py-20 relative overflow-hidden bg-[#F2F4F6] dark:bg-[#111110] border-t border-[#E2E5E9] dark:border-[#2C2C2A]"
+    >
+      {/* Subtle Ambient Glow */}
+      <div className="pointer-events-none absolute top-0 right-1/4 w-[620px] h-[300px] rounded-full bg-[#9FCAFC]/10 dark:bg-[#9FCAFC]/5 blur-3xl" />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Header */}
+        {/* Compact Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6, ease: customEase }}
-          className="text-center max-w-3xl mx-auto mb-16"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: customEase }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10"
         >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-mono font-semibold uppercase tracking-wider text-[#111110] dark:text-[#9FCAFC] bg-[#9FCAFC]/20 border border-[#9FCAFC]/30 mb-3">
-            <Compass className="w-3.5 h-3.5" />
-            <span>Engineering Journey &amp; Mission</span>
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-wider text-[#111110] dark:text-[#9FCAFC] bg-[#9FCAFC]/20 border border-[#9FCAFC]/30 mb-3">
+              <Compass className="w-3.5 h-3.5" />
+              <span>Engineering Dossier · About Me</span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#111110] dark:text-[#F2F4F6]">
+              Builder Mindset. Data-First Craft.
+            </h1>
           </div>
-          <MaskedReveal>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111110] dark:text-[#F2F4F6]">
-              From Core Logic to Scalable Intelligent Systems
-            </h2>
-          </MaskedReveal>
-          <div className="w-16 h-1 bg-[#9FCAFC] mx-auto mt-4 rounded-full" />
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              to="/experience"
+              onClick={() => sound.playClick()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white dark:bg-[#191918] border border-[#E2E5E9] dark:border-[#2C2C2A] text-[#111110] dark:text-[#F2F4F6] hover:border-[#9FCAFC] transition-colors"
+            >
+              <span>Journey Roadmap</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+            <a
+              href={PERSONAL_INFO.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => sound.playClick()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#111110] dark:bg-[#F2F4F6] text-[#F2F4F6] dark:text-[#111110] hover:bg-[#9FCAFC] hover:text-[#111110] transition-colors"
+            >
+              <span>Printable Resume</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </motion.div>
 
-        {/* Narrative & Profile Box */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-16">
-          
-          {/* Left: Professional Narrative */}
+        {/* BENTO ROW 1: Story + Holographic Profile Dossier */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-5">
+          {/* Narrative Bento Tile */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.65, ease: customEase }}
-            className="lg:col-span-7 space-y-5 text-slate-700 dark:text-[#A8A9A8] leading-relaxed text-base"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: customEase }}
+            className="lg:col-span-7 rounded-3xl bg-white dark:bg-[#161615] border border-[#E2E5E9] dark:border-[#2C2C2A] p-6 sm:p-7 shadow-sm flex flex-col justify-between gap-6"
           >
-            <p className="text-lg font-medium text-[#111110] dark:text-[#F2F4F6]">
-              Hello! I'm <strong className="text-[#111110] dark:text-[#9FCAFC]">Omkar Narsale</strong>, an Information Technology student at <strong className="text-[#111110] dark:text-[#F2F4F6]">Shah and Anchor Kutchhi Engineering College (SAKEC), Mumbai</strong>.
-            </p>
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Open for Summer 2026 Internships &amp; Collaborations</span>
+              </div>
 
-            <p>
-              My journey began with a curiosity about how raw numbers translate into decisions. Starting with fundamental <strong>Python algorithms</strong> and structured <strong>SQL relational queries</strong>, I developed a passion for turning messy, disconnected data into clean, structured knowledge.
-            </p>
+              <p className="text-base sm:text-lg font-medium text-[#111110] dark:text-[#F2F4F6] leading-relaxed">
+                Hey, I&apos;m <span className="text-[#2563EB] dark:text-[#9FCAFC] font-extrabold">Omkar Narsale</span> — a Third-Year IT engineer at{' '}
+                <strong className="font-bold">SAKEC Mumbai (9.55 CGPA)</strong> who loves turning messy data and bold ideas into fast, intelligent products.
+              </p>
 
-            <p>
-              Over the course of my engineering degree, I've expanded into building complete software ecosystems:
-            </p>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-[#A8A9A8] leading-relaxed">
+                Starting from Python algorithms and SQL queries after HSC Science (PCM) &amp; MHT-CET (92.77 %ile), I&apos;ve expanded into end-to-end systems spanning automated ETL pipelines, Groq LLaMA network agents, real-time 468-point face-mesh computer vision, and full-stack MERN applications.
+              </p>
+            </div>
 
-            <ul className="space-y-3 pt-1 font-medium text-[#111110] dark:text-[#F2F4F6]">
+            {/* 4 Compact Domain Highlight Chips */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {[
-                { title: 'Data Engineering & BI:', desc: 'Built automated ETL pipelines using Python Watchdog, incremental MySQL loading, and interactive Power BI executive dashboards.' },
-                { title: 'AI & Generative Reasoning:', desc: 'Created NetSage AI using Groq LLaMA 3.3 for network troubleshooting and deployed local TinyLlama agents with Hugging Face.' },
-                { title: 'Computer Vision & Spatial ML:', desc: 'Implemented MirrorFit XR with 468-point face mesh geometry and real-time head pose estimation.' },
-                { title: 'Full-Stack Product Engineering:', desc: 'Shipped modern MERN platforms like Fixly with React 19, Node.js, and MongoDB Atlas.' }
-              ].map((item, idx) => (
-                <motion.li
-                  key={idx}
-                  initial={{ opacity: 0, x: -16 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.08, duration: 0.5, ease: customEase }}
-                  className="flex items-start gap-3"
+                { label: 'Data & BI', detail: 'Python Watchdog · MySQL ETL · Power BI', color: '#3B82F6' },
+                { label: 'AI & Agents', detail: 'Groq LLaMA 3.3 · TinyLlama · RAG Flows', color: '#8B5CF6' },
+                { label: 'Computer Vision', detail: 'MediaPipe 468-pt · Head Pose · XR', color: '#06B6D4' },
+                { label: 'Full-Stack Web', detail: 'React 19 · TypeScript · FastAPI · MERN', color: '#10B981' },
+              ].map((d) => (
+                <div
+                  key={d.label}
+                  className="rounded-2xl px-3.5 py-2.5 bg-[#F2F4F6] dark:bg-[#1E1E1C] border border-[#E2E5E9] dark:border-[#2C2C2A] flex items-center gap-3"
                 >
-                  <CheckCircle2 className="w-5 h-5 text-[#9FCAFC] shrink-0 mt-0.5" />
-                  <span>
-                    <strong>{item.title}</strong> {item.desc}
-                  </span>
-                </motion.li>
-              ))}
-            </ul>
-
-            <p className="pt-2 text-sm text-slate-600 dark:text-[#A8A9A8] italic">
-              "I believe great software isn't just about writing code—it's about understanding data integrity, anticipating edge cases, and delivering an intuitive experience to the user."
-            </p>
-          </motion.div>
-
-          {/* Right: Personal Brand Identity Card */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            whileInView={{ opacity: 1, scale: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.7, ease: customEase }}
-            className="lg:col-span-5"
-          >
-            <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-[#E2E5E9] dark:border-[#2C2C2A] shadow-md relative overflow-hidden bg-white/90 dark:bg-[#191918]/90">
-              
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#9FCAFC] shadow-sm shrink-0 bg-[#E2E5E9] dark:bg-[#222220]">
-                  <img
-                    src="/assets/omkar-profile.jpeg"
-                    alt="Omkar Narsale Profile"
-                    className="w-full h-full object-cover object-[center_top]"
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: d.color }}
                   />
+                  <div className="min-w-0">
+                    <div className="text-xs font-extrabold text-[#111110] dark:text-[#F2F4F6]">
+                      {d.label}
+                    </div>
+                    <div className="text-[10.5px] font-mono text-slate-500 dark:text-[#A8A9A8] truncate">
+                      {d.detail}
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-[#111110] dark:text-[#F2F4F6]">
-                    Omkar Narsale
-                  </h3>
-                  <p className="text-xs font-mono text-[#9FCAFC] font-semibold">
-                    Third-Year B.E. (IT) · SAKEC
-                  </p>
-                  <p className="text-xs text-[#A8A9A8]">
-                    Mumbai, Maharashtra, India
-                  </p>
-                </div>
-              </div>
-
-              {/* Quick Profile Metadata Rows */}
-              <div className="space-y-3 text-xs font-mono border-t border-b border-[#E2E5E9] dark:border-[#2C2C2A] py-4 mb-6">
-                <div className="flex justify-between items-center">
-                  <span className="text-[#A8A9A8]">Degree Status:</span>
-                  <span className="text-[#111110] dark:text-[#F2F4F6] font-semibold">3rd Year IT (Expected 2027)</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[#A8A9A8]">College:</span>
-                  <span className="text-[#111110] dark:text-[#F2F4F6] font-semibold">SAKEC Mumbai</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[#A8A9A8]">LeetCode Solved:</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">115+ Problems (Python &amp; SQL)</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[#A8A9A8]">Industry Certifications:</span>
-                  <span className="text-[#9FCAFC] font-bold">18+ Verified (IIT, AWS, Cisco)</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[#A8A9A8]">Primary Languages:</span>
-                  <span className="text-[#111110] dark:text-[#F2F4F6] font-bold">Python, SQL, JavaScript, C</span>
-                </div>
-              </div>
-
-              {/* Verified Badges Preview */}
-              <div>
-                <p className="text-xs font-mono uppercase tracking-wider text-[#A8A9A8] mb-3">
-                  Verified LeetCode Badges:
-                </p>
-                <div className="flex items-center gap-2.5">
-                  <motion.div whileHover={{ scale: 1.05 }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F4F6] dark:bg-[#222220] border border-[#E2E5E9] dark:border-[#2C2C2A] text-xs font-medium text-[#111110] dark:text-[#F2F4F6]">
-                    <img src="/assets/leetcode-100days.png" alt="100 Days Badge" className="w-4 h-4 object-contain" />
-                    <span>100 Days</span>
-                  </motion.div>
-                  <motion.div whileHover={{ scale: 1.05 }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F4F6] dark:bg-[#222220] border border-[#E2E5E9] dark:border-[#2C2C2A] text-xs font-medium text-[#111110] dark:text-[#F2F4F6]">
-                    <img src="/assets/leetcode-50days.png" alt="50 Days Badge" className="w-4 h-4 object-contain" />
-                    <span>50 Days</span>
-                  </motion.div>
-                  <motion.div whileHover={{ scale: 1.05 }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F4F6] dark:bg-[#222220] border border-[#E2E5E9] dark:border-[#2C2C2A] text-xs font-medium text-[#111110] dark:text-[#F2F4F6]">
-                    <img src="/assets/leetcode-sql50.png" alt="SQL 50 Badge" className="w-4 h-4 object-contain" />
-                    <span>SQL 50</span>
-                  </motion.div>
-                </div>
-              </div>
-
+              ))}
             </div>
           </motion.div>
 
+          {/* Holographic Identity Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ delay: 0.08, duration: 0.6, ease: customEase }}
+            className="lg:col-span-5"
+          >
+            <HolographicTilt className="h-full rounded-3xl">
+              <div className="h-full rounded-3xl bg-white dark:bg-[#161615] border border-[#E2E5E9] dark:border-[#2C2C2A] p-6 shadow-md flex flex-col justify-between gap-5">
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#9FCAFC] shadow-sm shrink-0 bg-[#111110]">
+                    <img
+                      src="/assets/omkar-profile.jpeg"
+                      alt="Omkar Narsale"
+                      className="w-full h-full object-cover object-[center_top]"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#111110] dark:text-[#F2F4F6] truncate">
+                      Omkar Narsale
+                    </h2>
+                    <div className="text-xs font-mono text-[#2563EB] dark:text-[#9FCAFC] font-semibold">
+                      B.E. IT · SAKEC Mumbai
+                    </div>
+                    <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-[#A8A9A8] mt-0.5">
+                      <MapPin className="w-3 h-3" />
+                      <span>Mumbai, Maharashtra, India</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Snapshot KPI Grid */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    { k: 'SAKEC CGPA', v: '9.55', c: '#10B981' },
+                    { k: 'MHT-CET', v: '92.77 %ile', c: '#F97316' },
+                    { k: 'LeetCode', v: LEETCODE_DATA.totalSolved, c: '#F59E0B' },
+                    { k: 'Verified Certs', v: `${CERTIFICATIONS.length}`, c: '#3B82F6' },
+                  ].map((s) => (
+                    <div
+                      key={s.k}
+                      className="rounded-2xl bg-[#F2F4F6] dark:bg-[#1E1E1C] border border-[#E2E5E9] dark:border-[#2C2C2A] px-3.5 py-2.5"
+                    >
+                      <div
+                        className="text-lg font-extrabold font-mono leading-tight"
+                        style={{ color: s.c }}
+                      >
+                        {s.v}
+                      </div>
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-[#A8A9A8]">
+                        {s.k}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Badges Strip */}
+                <div className="pt-3 border-t border-[#E2E5E9] dark:border-[#2C2C2A] flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5">
+                    {[
+                      { img: '/assets/leetcode-100days.png', label: '100d' },
+                      { img: '/assets/leetcode-50days.png', label: '50d' },
+                      { img: '/assets/leetcode-sql50.png', label: 'SQL50' },
+                    ].map((b) => (
+                      <div
+                        key={b.label}
+                        className="flex items-center gap-1 px-2 py-1 rounded-full bg-[#F2F4F6] dark:bg-[#222220] border border-[#E2E5E9] dark:border-[#2C2C2A] text-[10px] font-mono font-semibold text-[#111110] dark:text-[#F2F4F6]"
+                      >
+                        <img src={b.img} alt={b.label} className="w-3.5 h-3.5 object-contain" />
+                        <span>{b.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <Link
+                    to="/coding"
+                    onClick={() => sound.playClick()}
+                    className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#2563EB] dark:text-[#9FCAFC] hover:underline"
+                  >
+                    <Code2 className="w-3.5 h-3.5" />
+                    <span>DSA Page</span>
+                  </Link>
+                </div>
+              </div>
+            </HolographicTilt>
+          </motion.div>
         </div>
 
-        {/* 6 Core Pillars Grid with Staggered Entrance */}
-        <div>
-          <motion.h3
-            initial={{ opacity: 0, y: 16 }}
+        {/* BENTO ROW 2: Interactive Live CLI Terminal + Interactive Pillars Selector */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Interactive Developer Terminal */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, ease: customEase }}
-            className="text-xl font-bold text-[#111110] dark:text-[#F2F4F6] mb-8 text-center"
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55, ease: customEase }}
+            className="lg:col-span-7 rounded-3xl bg-[#0F1012] border border-[#2C2C2A] overflow-hidden shadow-xl flex flex-col min-h-[300px]"
           >
-            What Defines My Engineering Approach
-          </motion.h3>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {PERSONAL_INFO.corePillars.map((pillar, idx) => (
-              <motion.div
-                key={pillar.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.07, duration: 0.6, ease: customEase }}
-                whileHover={{ y: -6, transition: { duration: 0.25 } }}
-                className="p-6 rounded-3xl glass-panel border border-[#E2E5E9] dark:border-[#2C2C2A] bg-white dark:bg-[#191918] transition-colors duration-300 shadow-2xs hover:shadow-lg dark:hover:shadow-[0_12px_30px_rgba(159,202,252,0.08)]"
-              >
-                <div className="w-10 h-10 rounded-full bg-[#9FCAFC]/20 text-[#111110] dark:text-[#9FCAFC] flex items-center justify-center mb-4 font-bold">
-                  {idx === 0 && <Lightbulb className="w-5 h-5" />}
-                  {idx === 1 && <Terminal className="w-5 h-5" />}
-                  {idx === 2 && <Zap className="w-5 h-5" />}
-                  {idx === 3 && <Rocket className="w-5 h-5" />}
-                  {idx === 4 && <BookOpen className="w-5 h-5" />}
-                  {idx === 5 && <Layers className="w-5 h-5" />}
+            {/* Window Chrome */}
+            <div className="px-4 py-3 bg-[#17181B] border-b border-[#2C2C2A] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500/85" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400/85" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/85" />
+                <span className="ml-2 text-[11px] font-mono text-[#A8A9A8] flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5 text-[#9FCAFC]" />
+                  omkar@portfolio:~
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-[#6B7280] hidden sm:inline">
+                interactive shell
+              </span>
+            </div>
+
+            {/* Output Log */}
+            <div className="flex-1 p-4 font-mono text-xs space-y-3 overflow-y-auto max-h-[210px] custom-scrollbar text-[#E5E7EB]">
+              {history.length === 0 && (
+                <div className="text-[#6B7280] italic">
+                  Terminal cleared. Click a command below or type &ldquo;help&rdquo;.
                 </div>
-                <h4 className="text-base font-bold text-[#111110] dark:text-[#F2F4F6] mb-2">
-                  {pillar.title}
-                </h4>
-                <p className="text-xs text-slate-600 dark:text-[#A8A9A8] leading-relaxed">
-                  {pillar.desc}
+              )}
+              {history.map((entry) => (
+                <div key={entry.id} className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-emerald-400">➜</span>
+                    <span className="text-[#9FCAFC]">~</span>
+                    <span className="text-white font-semibold">{entry.cmd}</span>
+                  </div>
+                  <div className="pl-5 space-y-0.5 text-[11.5px]">
+                    {entry.lines.map((line, i) => (
+                      <div key={i} className="flex gap-2">
+                        {line.label && (
+                          <span className="text-[#6B7280] w-24 shrink-0">{line.label}:</span>
+                        )}
+                        <span
+                          className={
+                            line.tone === 'accent'
+                              ? 'text-[#9FCAFC]'
+                              : line.tone === 'ok'
+                              ? 'text-emerald-400'
+                              : line.tone === 'muted'
+                              ? 'text-[#9CA3AF]'
+                              : 'text-[#E5E7EB]'
+                          }
+                        >
+                          {line.text}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div ref={termEndRef} />
+            </div>
+
+            {/* Quick Command Chips */}
+            <div className="px-4 py-2 border-t border-[#222326] flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#141518]">
+              {QUICK_CMDS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => runCommand(c)}
+                  className="px-2.5 py-1 rounded-full text-[10.5px] font-mono bg-[#1E1F24] hover:bg-[#9FCAFC]/20 text-[#9FCAFC] border border-[#2F3138] hover:border-[#9FCAFC]/50 transition-colors cursor-pointer shrink-0"
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+
+            {/* Prompt Input */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                runCommand(termInput);
+              }}
+              className="px-4 py-2.5 border-t border-[#2C2C2A] bg-[#0B0C0E] flex items-center gap-2 font-mono text-xs"
+            >
+              <span className="text-emerald-400">$</span>
+              <input
+                value={termInput}
+                onChange={(e) => setTermInput(e.target.value)}
+                placeholder="Type a command (whoami, stack, stats, education)..."
+                className="flex-1 bg-transparent text-white placeholder-[#6B7280] focus:outline-none text-xs"
+              />
+              <button
+                type="submit"
+                className="p-1.5 rounded-lg text-[#9FCAFC] hover:bg-[#9FCAFC]/15 transition-colors cursor-pointer"
+                aria-label="Run command"
+              >
+                <CornerDownLeft className="w-3.5 h-3.5" />
+              </button>
+            </form>
+          </motion.div>
+
+          {/* Compact Interactive 6 Core Pillars Explorer */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ delay: 0.08, duration: 0.55, ease: customEase }}
+            className="lg:col-span-5 rounded-3xl bg-white dark:bg-[#161615] border border-[#E2E5E9] dark:border-[#2C2C2A] p-6 shadow-sm flex flex-col justify-between gap-4"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#9FCAFC]" />
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#111110] dark:text-[#F2F4F6]">
+                    Engineering Pillars
+                  </h3>
+                </div>
+                <span className="text-[10px] font-mono text-slate-500 dark:text-[#A8A9A8]">
+                  Tap to inspect
+                </span>
+              </div>
+
+              {/* 2x3 Compact Pillar Selector Pills */}
+              <div className="grid grid-cols-2 gap-2 mb-4">
+                {PERSONAL_INFO.corePillars.map((pillar, idx) => {
+                  const Icon = PILLAR_ICONS[idx] || Award;
+                  const isActive = idx === activePillar;
+                  return (
+                    <button
+                      key={pillar.title}
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setActivePillar(idx);
+                      }}
+                      onMouseEnter={() => sound.playHover()}
+                      className={`text-left px-3 py-2.5 rounded-2xl border transition-all flex items-center gap-2.5 cursor-pointer ${
+                        isActive
+                          ? 'bg-[#111110] dark:bg-[#F2F4F6] text-[#F2F4F6] dark:text-[#111110] border-transparent shadow-sm'
+                          : 'bg-[#F2F4F6] dark:bg-[#1E1E1C] text-[#111110] dark:text-[#F2F4F6] border-[#E2E5E9] dark:border-[#2C2C2A] hover:border-[#9FCAFC]'
+                      }`}
+                    >
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          isActive ? 'text-[#9FCAFC] dark:text-[#2563EB]' : 'text-[#9FCAFC]'
+                        }`}
+                      />
+                      <span className="text-[11px] font-bold leading-tight truncate">
+                        {pillar.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Active Pillar Description Card */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activePillar}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22 }}
+                className="rounded-2xl p-4 bg-[#9FCAFC]/12 dark:bg-[#9FCAFC]/10 border border-[#9FCAFC]/30"
+              >
+                <div className="text-xs font-mono uppercase tracking-wider text-[#2563EB] dark:text-[#9FCAFC] font-bold mb-1">
+                  0{activePillar + 1} · {PERSONAL_INFO.corePillars[activePillar].title}
+                </div>
+                <p className="text-xs sm:text-sm text-[#111110] dark:text-[#E5E7EB] leading-relaxed">
+                  {PERSONAL_INFO.corePillars[activePillar].desc}
                 </p>
               </motion.div>
-            ))}
-          </div>
+            </AnimatePresence>
+          </motion.div>
         </div>
-
       </div>
     </section>
   );
